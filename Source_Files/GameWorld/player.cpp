@@ -1658,6 +1658,17 @@ static void set_player_shapes(
 	}
 }
 
+static bool object_slot_is_free(
+	void)
+{
+	for (short object_index= 0; object_index<MAXIMUM_OBJECTS_PER_MAP; ++object_index)
+	{
+		if (SLOT_IS_FREE(objects+object_index)) return true;
+	}
+
+	return false;
+}
+
 /* We can rebuild him!! */
 void revive_player(
 	short player_index)
@@ -1676,8 +1687,9 @@ void revive_player(
 
 	/* remove only the player’s torso, which should be invisible anyway, and turn his legs
 		into garbage */
-	remove_parasitic_object(monster->object_index);
-	turn_object_to_shit(monster->object_index);
+	short old_legs_index= monster->object_index;
+	remove_parasitic_object(old_legs_index);
+	turn_object_to_shit(old_legs_index);
 
 	/* create a new pair of legs, and (completely behind MONSTERS.C’s back) reattach it to
 		it’s monster (shape will be set by set_player_shapes, below) */
@@ -1687,6 +1699,15 @@ void revive_player(
 	SET_OBJECT_OWNER(object, _object_is_monster);
 	object->permutation= player->monster_index;
 	
+	/* if the map's object list is full there is no slot left for the new torso; make room by
+		removing the old legs instead of leaving them as garbage. turn_object_to_shit() did not
+		free a slot, so it counted them as garbage: uncount them */
+	if (!object_slot_is_free())
+	{
+		remove_map_object(old_legs_index);
+		dynamic_world->garbage_object_count-= 1;
+	}
+
 	/* create a new torso (shape will be set by set_player_shapes, below) */
 	attach_parasitic_object(monster->object_index, 0, location.yaw);
 
