@@ -789,6 +789,11 @@ static void	change_panel_state(
                                 L_Call_Tag_Switch(side->control_panel_permutation,player_index, panel_side_index);
 			
 			}
+			else if (!state)
+			{
+				// the switch needs an item the player doesn't have
+				play_control_panel_sound(panel_side_index, _unusuable_sound);
+			}
 			break;
 		case _panel_is_light_switch:
 			state= !state;
