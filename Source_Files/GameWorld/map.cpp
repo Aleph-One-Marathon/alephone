@@ -1147,7 +1147,13 @@ bool randomize_object_sequence(
 	{
 		case _unanimated:
 			object->shape= shape;
-			object->sequence= BUILD_SEQUENCE(global_random()%animation->frames_per_view, 0);
+			{
+				// Always draw the random number so films and net games stay in sync,
+				// but a sequence with no frames has nothing to pick from: use frame 0
+				// rather than dividing by zero (issue #461)
+				uint16 random_value= global_random();
+				object->sequence= BUILD_SEQUENCE(animation->frames_per_view>0 ? random_value%animation->frames_per_view : 0, 0);
+			}
 			randomized= true;
 			break;
 	}

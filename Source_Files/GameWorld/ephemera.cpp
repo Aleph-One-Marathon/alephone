@@ -187,7 +187,9 @@ void set_ephemera_shape(int16_t ephemera_index, shape_descriptor shape)
 
 	if (shapes_file_is_m1() || animation->number_of_views == _unanimated)
 	{
-		ephemera->sequence = BUILD_SEQUENCE(local_random() % animation->frames_per_view, 0);
+		// a sequence with no frames: use frame 0 rather than dividing by zero (issue #461)
+		auto random_value = local_random();
+		ephemera->sequence = BUILD_SEQUENCE(animation->frames_per_view > 0 ? random_value % animation->frames_per_view : 0, 0);
 	}
 	else
 	{
