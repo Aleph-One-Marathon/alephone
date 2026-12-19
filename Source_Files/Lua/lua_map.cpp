@@ -3160,15 +3160,32 @@ char Lua_Tags_Name[] = "Tags";
 char Lua_Terminal_Name[] = "terminal";
 
 extern short number_of_terminal_texts();
+extern bool terminal_resource_exists(short id);
+
+// Marathon 1 maps have no terminal texts; their terminals are resources,
+// numbered 0 to 9 on each level
+const int16 MAXIMUM_RESOURCE_TERMINALS_PER_LEVEL = 10;
 
 static bool Lua_Terminal_Valid(int16 index) 
 {
+	if (number_of_terminal_texts() == 0)
+		return index >= 0 && index < MAXIMUM_RESOURCE_TERMINALS_PER_LEVEL && terminal_resource_exists(index);
+
 	return index >= 0 && index < number_of_terminal_texts();
 }
 
 char Lua_Terminals_Name[] = "Terminals";
 
 static int16 Lua_Terminals_Length() {
+	if (number_of_terminal_texts() == 0)
+	{
+		for (int16 i = 0; i < MAXIMUM_RESOURCE_TERMINALS_PER_LEVEL; ++i)
+		{
+			if (terminal_resource_exists(i))
+				return MAXIMUM_RESOURCE_TERMINALS_PER_LEVEL;
+		}
+	}
+
 	return number_of_terminal_texts();
 }
 

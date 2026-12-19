@@ -1397,6 +1397,15 @@ static terminal_text_t *get_indexed_terminal_data(
 	return t;
 }
 
+// for Lua: whether get_indexed_terminal_data() would find a "term" resource for
+// this id (Marathon 1 terminals); only checks, so the compiled terminal is kept
+bool terminal_resource_exists(short id)
+{
+	id = 1000 + dynamic_world->current_level_number * 10 + id;
+	return (ExternalResources.IsOpen() && ExternalResources.Check('t', 'e', 'r', 'm', id)) ||
+		(M1ShapesFile.IsOpen() && M1ShapesFile.Check('t', 'e', 'r', 'm', id));
+}
+
 static void decode_text(
 	terminal_text_t *terminal_text)
 {
