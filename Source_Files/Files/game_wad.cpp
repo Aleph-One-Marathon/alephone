@@ -2232,8 +2232,25 @@ static uint8 *export_tag_to_global_array_and_size(
 	case PLATFORM_STATIC_DATA_TAG:
 		if (static_platforms.size() == count)
 		{
-			// export them directly as they came in
-			pack_static_platform_data(array, &static_platforms[0], count);
+			// export them as they came in, but keep any changes Lua
+			// has made to the fields it can set
+			for (size_t loop = 0; loop < count; ++loop)
+			{
+				static_platform_data platform = static_platforms[loop];
+				for (size_t i = 0; i < count; ++i)
+				{
+					if (platforms[i].polygon_index == platform.polygon_index)
+					{
+						platform.type = platforms[i].type;
+						platform.speed = platforms[i].speed;
+						platform.static_flags = platforms[i].static_flags;
+						platform.tag = platforms[i].tag;
+						break;
+					}
+				}
+
+				temp_array = pack_static_platform_data(temp_array, &platform, 1);
+			}
 		}
 		else
 		{
