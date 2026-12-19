@@ -2128,6 +2128,22 @@ bool change_polygon_height(
 			object_index= object->next_object;
 		}
 
+		/* a player standing across two polygons can be supported by this one while their object
+			is in the other, so the loop above missed them */
+		if (film_profile.fix_sliding_on_multiple_platforms)
+		{
+			for (short player_index= 0; player_index<dynamic_world->player_count; ++player_index)
+			{
+				struct player_data *player= get_player_data(player_index);
+				struct object_data *object= get_object_data(get_monster_data(player->monster_index)->object_index);
+
+				if (player->supporting_polygon_index==polygon_index && object->polygon!=polygon_index && OBJECT_IS_VISIBLE(object))
+				{
+					adjust_player_for_polygon_height_change(player->monster_index, polygon_index, new_floor_height, new_ceiling_height);
+				}
+			}
+		}
+
 		/* slam the polygon heights, directly */
 		polygon->floor_height= new_floor_height;
 		polygon->ceiling_height= new_ceiling_height;

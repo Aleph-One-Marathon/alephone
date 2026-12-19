@@ -45,6 +45,7 @@ static FilmProfile alephone1_11 = {
 	true, // hotkey_fix
 	true, // finally_respawn
 	true, // overhead_map_terminal
+	false, // fix_sliding_on_multiple_platforms
 };
 
 static FilmProfile alephone1_7 = {
@@ -92,6 +93,7 @@ static FilmProfile alephone1_7 = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // fix_sliding_on_multiple_platforms
 };
 
 static FilmProfile alephone1_4 = {
@@ -139,6 +141,7 @@ static FilmProfile alephone1_4 = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // fix_sliding_on_multiple_platforms
 };
 
 
@@ -187,6 +190,7 @@ static FilmProfile alephone1_3 = {
 	false, // hotkey_fix
 	false, // finally respawn
 	false, // overhead_map_terminal
+	false, // fix_sliding_on_multiple_platforms
 };
 
 static FilmProfile alephone1_2 = {
@@ -234,6 +238,7 @@ static FilmProfile alephone1_2 = {
 	false, // hotkey_fix
 	false, // finally respawn
 	false, // overhead_map_terminal
+	false, // fix_sliding_on_multiple_platforms
 };
 
 static FilmProfile alephone1_1 = {
@@ -281,6 +286,7 @@ static FilmProfile alephone1_1 = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // fix_sliding_on_multiple_platforms
 };
 
 static FilmProfile alephone1_0 = {
@@ -328,6 +334,7 @@ static FilmProfile alephone1_0 = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // fix_sliding_on_multiple_platforms
 };
 
 static FilmProfile marathon2 = {
@@ -375,6 +382,7 @@ static FilmProfile marathon2 = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // fix_sliding_on_multiple_platforms
 };
 
 static FilmProfile marathon_infinity = {
@@ -422,6 +430,7 @@ static FilmProfile marathon_infinity = {
 	false, // hotkey_fix
 	false, // finally_respawn
 	false, // overhead_map_terminal
+	false, // fix_sliding_on_multiple_platforms
 };
 
 FilmProfile film_profile = alephone1_11;

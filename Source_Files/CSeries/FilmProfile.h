@@ -118,6 +118,7 @@ struct FilmProfile
 	bool hotkey_fix; // hotkeys no longer work when player is dead or carrying the ball
 	bool finally_respawn; // the player can respawn after 15 seconds regardless of being stationary
 	bool overhead_map_terminal; // allow to enter terminals with the overhead map active
+	bool fix_sliding_on_multiple_platforms; // also move players supported by a platform they are not centered on
 };
 
 extern FilmProfile film_profile;
