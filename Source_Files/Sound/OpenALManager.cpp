@@ -72,14 +72,46 @@ bool OpenALManager::LoadOptionalExtensions() {
 	return true;
 }
 
-void OpenALManager::ProcessAudioQueue() {
+//We could use OpenAL to render the audio too but we decided to use SDL instead
+//On device switches, SDL reconnects automatically but not OpenAL
+void OpenALManager::RenderAudio() {
+
+	const auto frameSize = SDL_AUDIO_BITSIZE(sdl_audio_specs_obtained.format) / 8 * sdl_audio_specs_obtained.channels;
+
+	std::vector<uint8_t> buffer(audio_parameters.sample_frame_size * frameSize);
+
+	while (process_audio_active.load()) {
+
+		const auto queuedBytes = SDL_GetQueuedAudioSize(sdl_audio_device_id);
+
+		//let's keep max 3 blocks pre mixed for SDL
+		const auto maxQueuedBytes = static_cast<Uint32>(audio_parameters.sample_frame_size * frameSize * 3);
+
+		if (queuedBytes >= maxQueuedBytes) {
+			SDL_Delay(1);
+			continue;
+		}
+
+		ProcessAudioQueue(buffer.data(), audio_parameters.sample_frame_size);
+
+		if (SDL_QueueAudio(sdl_audio_device_id, buffer.data(), static_cast<Uint32>(buffer.size())) != 0) {
+			logError(SDL_GetError());
+			process_audio_active = false;
+			break;
+		}
+	}
+}
+
+void OpenALManager::ProcessAudioQueue(uint8_t* data, uint32_t samples) {
+
+	ProcessResyncSignal();
+	UpdateListener();
 
 	std::shared_ptr<AudioPlayer> audioPlayer;
 	while (audio_players_shared.pop(audioPlayer)) {
 		audio_players_queue.push_back(audioPlayer);
 	}
 
-	UpdateListener();
 	for (int i = 0; i < audio_players_queue.size(); i++) {
 
 		auto audio = audio_players_queue.front();
@@ -94,6 +126,8 @@ void OpenALManager::ProcessAudioQueue() {
 
 		audio_players_queue.push_back(audio); //We have just processed a part of the data for you, now wait your next turn
 	}
+
+	alcRenderSamplesSOFT(p_ALCDevice, data, samples);
 }
 
 //we update our listener's position for 3D sounds
@@ -130,63 +164,86 @@ void OpenALManager::SetMasterVolume(float volume) {
 	volume = std::min(1.f, std::max(volume, 0.f));
 	if (master_volume == volume) return;
 	master_volume = volume;
-	ResyncPlayers();
+	resync_signal.store(ResyncSignal::All);
 }
 
 void OpenALManager::SetMusicVolume(float volume) {
 	volume = std::min(10.f, std::max(volume, 0.f));
 	if (music_volume == volume) return;
 	music_volume = volume;
-	ResyncPlayers(true);
+	auto expectedSignal = ResyncSignal::None;
+	resync_signal.compare_exchange_strong(expectedSignal, ResyncSignal::Music);
 }
 
-void OpenALManager::ResyncPlayers(bool music_players_only) {
-	SDL_LockAudio();
+void OpenALManager::ProcessResyncSignal()
+{
+	auto signal = resync_signal.load();
+	if (signal == ResyncSignal::None) return;
 
-	for (auto& player : audio_players_queue) 
+	for (auto& player : audio_players_queue)
 	{
-		if (!music_players_only || std::dynamic_pointer_cast<MusicPlayer>(player) != nullptr)
+		if (signal == ResyncSignal::All || std::dynamic_pointer_cast<MusicPlayer>(player) != nullptr)
 		{
 			player->is_sync_with_al_parameters = false;
 		}
 	}
 
-	SDL_UnlockAudio();
+	resync_signal.compare_exchange_strong(signal, ResyncSignal::None);
 }
 
-void OpenALManager::Start() {
-	SDL_PauseAudio(is_using_recording_device); //Start playing only if not recording playback
-	process_audio_active = SDL_GetAudioStatus() != SDL_AUDIO_STOPPED;
+void OpenALManager::Start(Context ctx) {
+
+	if (context != ctx) {
+		Stop();
+		context = ctx;
+	}
+
+	if (!sdl_audio_device_id || context == Context::Capture) return;
+
+	process_audio_active = true;
+
+	if (!render_thread.joinable()) {
+		render_thread = std::thread(&OpenALManager::RenderAudio, this);
+	}
+
+	SDL_PauseAudioDevice(sdl_audio_device_id, false);
 }
 
 void OpenALManager::Pause(bool paused) {
-	if (!process_audio_active || paused_audio == paused) return;
+	if (!process_audio_active || !sdl_audio_device_id || paused_audio == paused) return;
 
 	paused_audio = paused;
-	SDL_PauseAudio(paused_audio);
+	SDL_PauseAudioDevice(sdl_audio_device_id, paused_audio);
 	elapsed_pause_time = machine_tick_count() - elapsed_pause_time;
 }
 
 void OpenALManager::Stop() {
-	SDL_PauseAudio(true);
-	StopAllPlayers();
-	process_audio_active = false;
-}
+	if (!sdl_audio_device_id) return;
 
-void OpenALManager::ToggleDeviceMode(bool recording_device) {
-	is_using_recording_device = recording_device;
-	SDL_PauseAudio(is_using_recording_device);
+	if (context == Context::Playback) {
+
+		process_audio_active = false;
+
+		if (render_thread.joinable()) {
+			render_thread.join();
+		}
+
+		SDL_PauseAudioDevice(sdl_audio_device_id, true);
+		SDL_ClearQueuedAudio(sdl_audio_device_id);
+	}
+
+	StopAllPlayers();
 }
 
 std::shared_ptr<SoundPlayer> OpenALManager::PlaySound(const Sound& sound, const SoundParameters& parameters) {
-	if (!process_audio_active) return std::shared_ptr<SoundPlayer>();
+	if (!process_audio_active && context != Context::Capture) return std::shared_ptr<SoundPlayer>();
 	auto soundPlayer = std::make_shared<SoundPlayer>(sound, parameters);
 	audio_players_shared.push(soundPlayer);
 	return soundPlayer;
 }
 
 std::shared_ptr<MusicPlayer> OpenALManager::PlayMusic(std::vector<MusicPlayer::Sequence>& sequences, uint32_t starting_sequence_index, uint32_t starting_segment_index, const MusicParameters& parameters) {
-	if (!process_audio_active) return std::shared_ptr<MusicPlayer>();
+	if (!process_audio_active && context != Context::Capture) return std::shared_ptr<MusicPlayer>();
 	auto musicPlayer = std::make_shared<MusicPlayer>(sequences, starting_sequence_index, starting_segment_index, parameters);
 	audio_players_shared.push(musicPlayer);
 	return musicPlayer;
@@ -194,7 +251,7 @@ std::shared_ptr<MusicPlayer> OpenALManager::PlayMusic(std::vector<MusicPlayer::S
 
 //Used for video playback
 std::shared_ptr<StreamPlayer> OpenALManager::PlayStream(CallBackStreamPlayer callback, uint32_t rate, bool stereo, AudioFormat audioFormat, void* userdata) {
-	if (!process_audio_active) return std::shared_ptr<StreamPlayer>();
+	if (!process_audio_active && context != Context::Capture) return std::shared_ptr<StreamPlayer>();
 	auto streamPlayer = std::make_shared<StreamPlayer>(callback, rate, stereo, audioFormat, userdata);
 	audio_players_shared.push(streamPlayer);
 	return streamPlayer;
@@ -218,7 +275,6 @@ std::unique_ptr<AudioPlayer::AudioSource> OpenALManager::PickAvailableSource(con
 }
 
 void OpenALManager::StopAllPlayers() {
-	SDL_LockAudio();
 
 	for (auto& audioPlayer : audio_players_queue) {
 		RetrieveSource(audioPlayer);
@@ -230,22 +286,12 @@ void OpenALManager::StopAllPlayers() {
 	while (audio_players_shared.pop(audioPlayer)) {
 		audioPlayer->is_active = false;
 	}
-
-	SDL_UnlockAudio();
 }
 
 void OpenALManager::RetrieveSource(const std::shared_ptr<AudioPlayer>& player) {
 	auto audioSource = player->RetrieveSource();
 	if (audioSource) sources_pool.push(std::move(audioSource));
 	player->is_active = false;
-}
-
-//this is used with the recording device and this allows OpenAL to
-//not output the audio once it has mixed it but instead, makes 
-//the mixed data available with alcRenderSamplesSOFT
-void OpenALManager::GetPlayBackAudio(uint8* data, int length) {
-	ProcessAudioQueue();
-	alcRenderSamplesSOFT(p_ALCDevice, data, length);
 }
 
 OpenALManager::HrtfSupport OpenALManager::GetHrtfSupport() const {
@@ -394,22 +440,16 @@ OpenALManager::OpenALManager(const AudioParameters& parameters) {
 	desired.format = mapping_openal_sdl_format.at(openalFormat);
 	desired.channels = static_cast<int>(parameters.channel_type);
 	desired.samples = parameters.sample_frame_size;
-	desired.callback = MixerCallback;
-	desired.userdata = reinterpret_cast<void*>(this);
+	sdl_audio_device_id = SDL_OpenAudioDevice(nullptr, 0, &desired, &sdl_audio_specs_obtained, SDL_AUDIO_ALLOW_ANY_CHANGE);
 
-	if (SDL_OpenAudio(&desired, &sdl_audio_specs_obtained) < 0) {
+	if (!sdl_audio_device_id) {
+		logError(SDL_GetError());
 		CleanEverything();
 	} else {
 		audio_parameters.rate = sdl_audio_specs_obtained.freq;
 		audio_parameters.channel_type = static_cast<ChannelType>(sdl_audio_specs_obtained.channels);
 		openal_rendering_format = mapping_sdl_openal_format.at(sdl_audio_specs_obtained.format);
 	}
-}
-
-void OpenALManager::MixerCallback(void* usr, uint8* stream, int len) {
-	auto manager = (OpenALManager*)usr;
-	int frameSize = manager->sdl_audio_specs_obtained.channels * SDL_AUDIO_BITSIZE(manager->sdl_audio_specs_obtained.format) / 8;
-	manager->GetPlayBackAudio(stream, len / frameSize);
 }
 
 void OpenALManager::CleanEverything() {
@@ -429,6 +469,10 @@ void OpenALManager::CleanEverything() {
 	alDeleteFilters(1, &low_pass_filter);
 	bool closedDevice = CloseDevice();
 	assert(closedDevice && "Could not close audio device");
+
+	if (sdl_audio_device_id) {
+		SDL_CloseAudioDevice(sdl_audio_device_id);
+	}
 }
 
 int OpenALManager::GetBestOpenALSupportedFormat() {
@@ -476,5 +520,4 @@ void OpenALManager::Shutdown() {
 
 OpenALManager::~OpenALManager() {
 	CleanEverything();
-	SDL_CloseAudio();
 }

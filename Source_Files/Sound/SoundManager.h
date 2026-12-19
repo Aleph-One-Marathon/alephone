@@ -78,13 +78,6 @@ public:
 
 	void Idle();
 
-	class Pause
-	{
-	public:
-		Pause() { instance()->SetStatus(false); }
-		~Pause() { instance()->SetStatus(true); }
-	};
-
 	// ambient sounds
 	void CauseAmbientSoundSourceUpdate();
 	void AddOneAmbientSoundSource(ambient_sound_data *ambient_sounds, world_location3d *source, world_location3d *listener, short ambient_sound_index, short absolute_volume);

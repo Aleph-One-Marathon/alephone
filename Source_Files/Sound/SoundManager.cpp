@@ -761,7 +761,7 @@ void SoundManager::SetStatus(bool active)
 
 		if (!OpenALManager::Init(audio_parameters)) return;
 
-		OpenALManager::Get()->Start();
+		OpenALManager::Get()->Start(OpenALManager::Context::Playback);
 	}
 	else
 	{

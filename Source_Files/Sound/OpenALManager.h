@@ -23,6 +23,7 @@
 #include "SoundPlayer.h"
 #include "StreamPlayer.h"
 #include <queue>
+#include <thread>
 
 #if defined (_MSC_VER) && !defined (M_PI)
 #define _USE_MATH_DEFINES
@@ -61,11 +62,17 @@ public:
 		Required
 	};
 
+	enum class Context
+	{
+		Playback,
+		Capture
+	};
+
 	static OpenALManager* Get() { return instance; }
 	static bool Init(const AudioParameters& parameters);
 	static void Shutdown();
 	void Pause(bool paused);
-	void Start();
+	void Start(Context ctx);
 	void Stop();
 	std::shared_ptr<SoundPlayer> PlaySound(const Sound& sound, const SoundParameters& parameters);
 	std::shared_ptr<MusicPlayer> PlayMusic(std::vector<MusicPlayer::Sequence>& sequences, uint32_t starting_sequence_index, uint32_t starting_segment_index, const MusicParameters& parameters);
@@ -77,10 +84,10 @@ public:
 	void SetMusicVolume(float volume);
 	float GetMasterVolume() const { return master_volume.load(); }
 	float GetMusicVolume() const { return music_volume.load(); }
-	void ToggleDeviceMode(bool recording_device);
 	uint32_t GetFrequency() const { return audio_parameters.rate; }
 	uint32_t GetElapsedPauseTime() const { return elapsed_pause_time; }
-	void GetPlayBackAudio(uint8* data, int length);
+	void RenderAudio();
+	void ProcessAudioQueue(uint8_t* data, uint32_t length); //public just for movie export
 	HrtfSupport GetHrtfSupport() const;
 	bool IsHrtfEnabled() const;
 	bool IsBalanceRewindSound() const { return audio_parameters.balance_rewind; }
@@ -89,6 +96,14 @@ public:
 	ALuint GetLowPassFilter(float highFrequencyGain) const;
 	bool IsExtensionSupported(OptionalExtension extension) const { return extension_support.at(extension); }
 private:
+
+	enum class ResyncSignal
+	{
+		None,
+		All,
+		Music
+	};
+
 	static OpenALManager* instance;
 	ALCdevice* p_ALCDevice = nullptr;
 	ALCcontext* p_ALCContext = nullptr;
@@ -96,9 +111,12 @@ private:
 	~OpenALManager();
 	std::atomic<float> master_volume;
 	std::atomic<float> music_volume;
-	bool process_audio_active = false;
+	std::atomic<ResyncSignal> resync_signal = { ResyncSignal::None };
+	std::atomic_bool process_audio_active = { false };
 	bool paused_audio = false;
 	uint64_t elapsed_pause_time = 0;
+	std::thread render_thread;
+	Context context = Context::Playback;
 	AtomicStructure<world_location3d> listener_location = {};
 	void StopAllPlayers();
 	void UpdateParameters(const AudioParameters& parameters);
@@ -108,9 +126,7 @@ private:
 	bool GenerateEffects();
 	bool OpenDevice();
 	bool CloseDevice();
-	void ProcessAudioQueue();
-	void ResyncPlayers(bool music_players_only = false);
-	bool is_using_recording_device = false;
+	void ProcessResyncSignal();
 	std::queue<std::unique_ptr<AudioPlayer::AudioSource>> sources_pool;
 	std::deque<std::shared_ptr<AudioPlayer>> audio_players_queue; //for audio thread only
 	boost::lockfree::spsc_queue<std::shared_ptr<AudioPlayer>, boost::lockfree::capacity<256>> audio_players_shared; //pipeline main => audio thread
@@ -133,7 +149,7 @@ private:
 	std::unordered_map<OptionalExtension, bool> extension_support;
 	bool LoadOptionalExtensions();
 
-	static void MixerCallback(void* usr, uint8* stream, int len);
+	SDL_AudioDeviceID sdl_audio_device_id;
 	SDL_AudioSpec sdl_audio_specs_obtained;
 	AudioParameters audio_parameters;
 	ALCint openal_rendering_format = 0;

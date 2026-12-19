@@ -122,7 +122,7 @@ protected:
     std::atomic_bool rewind_signal = { false };
     std::atomic_bool stop_signal = { false };
     std::atomic_bool is_active = { true };
-    bool is_sync_with_al_parameters = false; //uses locks
+    bool is_sync_with_al_parameters = false;
     uint32_t rate;
     AudioFormat format;
     bool stereo;
