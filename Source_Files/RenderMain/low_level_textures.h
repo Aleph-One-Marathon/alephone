@@ -204,6 +204,14 @@ void texture_horizontal_polygon_lines
 		bmask = fmt->Bmask;
 	}
 
+	// a texture slightly larger than 1<<TEXBITS (Marathon 1's 129x130) has rows more than 1<<TEXBITS
+	// bytes apart, so index it by bytes_per_row; much wider bitmaps (landscapes some stock maps use as
+	// ordinary ceilings) keep the old indexing so they render as they always have, and so do bitmaps
+	// with fewer than 1<<TEXBITS rows, which the new indexing would read past
+	int bytes_per_row= texture->bytes_per_row;
+	int rows= (texture->flags&_COLUMN_ORDER_BIT) ? texture->width : texture->height;
+	bool wide_rows= bytes_per_row > (1<<TEXBITS) && bytes_per_row < (2<<TEXBITS) && rows >= (1<<TEXBITS);
+
 	while ((line_count-= 1)>=0)
 	{
 		short x0= *x0_table++, x1= *x1_table++;
@@ -217,11 +225,23 @@ void texture_horizontal_polygon_lines
 		uint32 source_dy= data->source_dy;
 		short count= x1-x0;
 		
-		while ((count-= 1)>=0)
+		if (wide_rows)
 		{
-			write_pixel<T, sw_alpha_blend, false>(write++, base_address[((source_y>>(HORIZONTAL_HEIGHT_DOWNSHIFT-TEXBITS))&(((1<<TEXBITS)-1)<<TEXBITS))+(source_x>>HORIZONTAL_WIDTH_DOWNSHIFT)], shading_table, opacity_table, rmask, gmask, bmask);
-			
-			source_x+= source_dx, source_y+= source_dy;
+			while ((count-= 1)>=0)
+			{
+				write_pixel<T, sw_alpha_blend, false>(write++, base_address[(source_y>>HORIZONTAL_HEIGHT_DOWNSHIFT)*bytes_per_row+(source_x>>HORIZONTAL_WIDTH_DOWNSHIFT)], shading_table, opacity_table, rmask, gmask, bmask);
+
+				source_x+= source_dx, source_y+= source_dy;
+			}
+		}
+		else
+		{
+			while ((count-= 1)>=0)
+			{
+				write_pixel<T, sw_alpha_blend, false>(write++, base_address[((source_y>>(HORIZONTAL_HEIGHT_DOWNSHIFT-TEXBITS))&(((1<<TEXBITS)-1)<<TEXBITS))+(source_x>>HORIZONTAL_WIDTH_DOWNSHIFT)], shading_table, opacity_table, rmask, gmask, bmask);
+
+				source_x+= source_dx, source_y+= source_dy;
+			}
 		}
 		
 		data+= 1;
