@@ -247,6 +247,14 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 			// Nonexistent frame: skip
 			if (!shape_information) return NULL;
 			
+			// Nonexistent bitmap (a frame whose bitmap is -1): skip, so it draws
+			// nothing, as it did before 1.8 (issue #565)
+			bitmap_definition *texture;
+			void *shading_tables;
+			extended_get_shape_bitmap_and_shading_table(data.collection_code, data.low_level_shape_index,
+				&texture, &shading_tables, view->shading_mode);
+			if (!texture) return NULL;
+			
 			// Create a fake sprite rectangle using the model's bounding box
 			float Scale = 1;
 #ifdef HAVE_OPENGL
@@ -336,11 +344,8 @@ render_object_data *RenderPlaceObjsClass::build_render_object(
 					}
 				}
 				
-				extended_get_shape_bitmap_and_shading_table(data.collection_code, data.low_level_shape_index,
-					&render_object->rectangle.texture, &render_object->rectangle.shading_tables, view->shading_mode);
-				
-				// LP: not sure how to handle nonexistent sprites here
-				assert(render_object->rectangle.texture);
+				render_object->rectangle.texture = texture;
+				render_object->rectangle.shading_tables = shading_tables;
 				
 				// LP change: for the convenience of the OpenGL renderer
 				render_object->rectangle.Opacity = Opacity;
