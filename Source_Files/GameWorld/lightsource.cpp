@@ -48,6 +48,7 @@ Jul 3, 2002 (Loren Petrich):
 #include "map.h"
 #include "lightsource.h"
 #include "Packing.h"
+#include "Logging.h"
 
 //MH: Lua scripting
 #include "lua_script.h"
@@ -64,6 +65,7 @@ vector<light_data> LightList;
 /* ---------- private prototypes */
 
 static void rephase_light(short light_index);
+static _fixed current_light_intensity(struct light_data *light);
 
 // LP: "static" removed
 static struct lighting_function_specification *get_lighting_function_specification(
@@ -186,8 +188,7 @@ short new_light(
 					light->phase= data->phase;
 			rephase_light(light_index);		
 			
-			light->intensity= lighting_function_dispatch(get_lighting_function_specification(&light->static_data, light->state)->function,
-				light->initial_intensity, light->final_intensity, light->phase, light->period);
+			light->intensity= current_light_intensity(light);
 			
 			break;
 		}
@@ -222,8 +223,7 @@ void update_lights(
 			rephase_light(light_index);
 			
 			/* calculate and remember intensity for this ii, fi, phase, period */
-			light->intensity= lighting_function_dispatch(get_lighting_function_specification(&light->static_data, light->state)->function,
-				light->initial_intensity, light->final_intensity, light->phase, light->period);
+			light->intensity= current_light_intensity(light);
 		}
 	}
 }
@@ -363,6 +363,40 @@ static struct lighting_function_specification *get_lighting_function_specificati
 	return function;
 }
 
+// True if every state the light can cycle through from its current state
+// lasts zero ticks (period and delta_period both 0). Such a light can never use
+// up its phase, so rephase_light would otherwise loop forever (issue #478).
+static bool light_cycle_has_no_duration(
+	struct light_data *light)
+{
+	struct static_light_data *data= &light->static_data;
+	const lighting_function_specification *active[]= {&data->primary_active, &data->secondary_active};
+	const lighting_function_specification *inactive[]= {&data->primary_inactive, &data->secondary_inactive};
+	const lighting_function_specification *all[]= {&data->becoming_active, &data->primary_active, &data->secondary_active,
+		&data->becoming_inactive, &data->primary_inactive, &data->secondary_inactive};
+	
+	const lighting_function_specification **cycle;
+	int count;
+	if (LIGHT_IS_STATELESS(light))
+	{
+		cycle= all; count= 6;
+	}
+	else if (light->state==_light_becoming_active || light->state==_light_primary_active || light->state==_light_secondary_active)
+	{
+		cycle= active; count= 2;
+	}
+	else
+	{
+		cycle= inactive; count= 2;
+	}
+	
+	for (int i= 0; i<count; ++i)
+	{
+		if (cycle[i]->period>0 || cycle[i]->delta_period>0) return false;
+	}
+	return true;
+}
+
 static void rephase_light(
 	short light_index)
 {
@@ -373,6 +407,19 @@ static void rephase_light(
 	
 	while (phase>=light->period)
 	{
+		if (light->period==0 && light_cycle_has_no_duration(light))
+		{
+			// Hold the light in its current state instead of hanging
+			static bool warned= false;
+			if (!warned)
+			{
+				logWarning("Light %d: every state it cycles through lasts 0 ticks; holding it in its current state", light_index);
+				warned= true;
+			}
+			phase= 0;
+			break;
+		}
+		
 		short new_state;
 		
 		phase-= light->period;
@@ -414,6 +461,16 @@ static lighting_function lighting_functions[NUMBER_OF_LIGHTING_FUNCTIONS]=
 	random_lighting_proc,
 	fluorescent_lighting_proc,
 };
+
+// Intensity for the light's state and phase. A light rephase_light is holding
+// in place has a period of 0: don't divide by it.
+static _fixed current_light_intensity(
+	struct light_data *light)
+{
+	if (light->period==0) return light->final_intensity;
+	return lighting_function_dispatch(get_lighting_function_specification(&light->static_data, light->state)->function,
+		light->initial_intensity, light->final_intensity, light->phase, light->period);
+}
 
 static _fixed lighting_function_dispatch(
 	short function_index,
