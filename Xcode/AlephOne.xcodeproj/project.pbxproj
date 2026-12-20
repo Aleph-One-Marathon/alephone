@@ -140,7 +140,6 @@
 		4F556AF32F3940D400C9207C /* RenderPlaceObjs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55686F2F3940D400C9207C /* RenderPlaceObjs.cpp */; };
 		4F556AF42F3940D400C9207C /* lfunc.c in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567692F3940D400C9207C /* lfunc.c */; };
 		4F556AF52F3940D400C9207C /* cspaths_sdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5566F22F3940D400C9207C /* cspaths_sdl.cpp */; };
-		4F556AF62F3940D400C9207C /* thread_priority_sdl_macosx.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567EA2F3940D400C9207C /* thread_priority_sdl_macosx.cpp */; };
 		4F556AF82F3940D400C9207C /* lua_monsters.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567902F3940D400C9207C /* lua_monsters.cpp */; };
 		4F556AF92F3940D400C9207C /* liolib.c in Sources */ = {isa = PBXBuildFile; fileRef = 4F55676D2F3940D400C9207C /* liolib.c */; };
 		4F556AFA2F3940D400C9207C /* lightsource.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55672E2F3940D400C9207C /* lightsource.cpp */; };
@@ -563,7 +562,6 @@
 		4F556CA12F3940D400C9207C /* lua_hud_script.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F55678A2F3940D400C9207C /* lua_hud_script.h */; };
 		4F556CA22F3940D400C9207C /* AlephSansMono-Bold.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567B12F3940D400C9207C /* AlephSansMono-Bold.h */; };
 		4F556CA32F3940D400C9207C /* Message.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568D92F3940D400C9207C /* Message.h */; };
-		4F556CA42F3940D400C9207C /* thread_priority_sdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567E82F3940D400C9207C /* thread_priority_sdl.h */; };
 		4F556CA52F3940D400C9207C /* SndfileDecoder.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568C82F3940D400C9207C /* SndfileDecoder.h */; };
 		4F556CA62F3940D400C9207C /* Rasterizer_SW.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F55686B2F3940D400C9207C /* Rasterizer_SW.h */; };
 		4F556CA72F3940D400C9207C /* OpenALManager.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568C42F3940D400C9207C /* OpenALManager.h */; };
@@ -816,7 +814,6 @@
 		4F9CB0542F39442500F91C02 /* lua_hud_script.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F55678A2F3940D400C9207C /* lua_hud_script.h */; };
 		4F9CB0552F39442500F91C02 /* AlephSansMono-Bold.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567B12F3940D400C9207C /* AlephSansMono-Bold.h */; };
 		4F9CB0562F39442500F91C02 /* Message.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568D92F3940D400C9207C /* Message.h */; };
-		4F9CB0572F39442500F91C02 /* thread_priority_sdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5567E82F3940D400C9207C /* thread_priority_sdl.h */; };
 		4F9CB0582F39442500F91C02 /* SndfileDecoder.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568C82F3940D400C9207C /* SndfileDecoder.h */; };
 		4F9CB0592F39442500F91C02 /* Rasterizer_SW.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F55686B2F3940D400C9207C /* Rasterizer_SW.h */; };
 		4F9CB05A2F39442500F91C02 /* OpenALManager.h in Headers */ = {isa = PBXBuildFile; fileRef = 4F5568C42F3940D400C9207C /* OpenALManager.h */; };
@@ -859,7 +856,6 @@
 		4F9CB0802F39442500F91C02 /* RenderPlaceObjs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55686F2F3940D400C9207C /* RenderPlaceObjs.cpp */; };
 		4F9CB0812F39442500F91C02 /* lfunc.c in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567692F3940D400C9207C /* lfunc.c */; };
 		4F9CB0822F39442500F91C02 /* cspaths_sdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5566F22F3940D400C9207C /* cspaths_sdl.cpp */; };
-		4F9CB0832F39442500F91C02 /* thread_priority_sdl_macosx.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567EA2F3940D400C9207C /* thread_priority_sdl_macosx.cpp */; };
 		4F9CB0852F39442500F91C02 /* lua_monsters.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F5567902F3940D400C9207C /* lua_monsters.cpp */; };
 		4F9CB0862F39442500F91C02 /* liolib.c in Sources */ = {isa = PBXBuildFile; fileRef = 4F55676D2F3940D400C9207C /* liolib.c */; };
 		4F9CB0872F39442500F91C02 /* lightsource.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4F55672E2F3940D400C9207C /* lightsource.cpp */; };
@@ -1518,11 +1514,6 @@
 		4F5567E52F3940D400C9207C /* Statistics.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Statistics.cpp; sourceTree = "<group>"; };
 		4F5567E62F3940D400C9207C /* steamshim_child.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = steamshim_child.h; sourceTree = "<group>"; };
 		4F5567E72F3940D400C9207C /* steamshim_child.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = steamshim_child.cpp; sourceTree = "<group>"; };
-		4F5567E82F3940D400C9207C /* thread_priority_sdl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = thread_priority_sdl.h; sourceTree = "<group>"; };
-		4F5567E92F3940D400C9207C /* thread_priority_sdl_dummy.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = thread_priority_sdl_dummy.cpp; sourceTree = "<group>"; };
-		4F5567EA2F3940D400C9207C /* thread_priority_sdl_macosx.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = thread_priority_sdl_macosx.cpp; sourceTree = "<group>"; };
-		4F5567EB2F3940D400C9207C /* thread_priority_sdl_posix.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = thread_priority_sdl_posix.cpp; sourceTree = "<group>"; };
-		4F5567EC2F3940D400C9207C /* thread_priority_sdl_win32.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = thread_priority_sdl_win32.cpp; sourceTree = "<group>"; };
 		4F5567ED2F3940D400C9207C /* vbl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = vbl.h; sourceTree = "<group>"; };
 		4F5567EE2F3940D400C9207C /* vbl.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = vbl.cpp; sourceTree = "<group>"; };
 		4F5567EF2F3940D400C9207C /* vbl_definitions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = vbl_definitions.h; sourceTree = "<group>"; };
@@ -2575,11 +2566,6 @@
 				4F5567E52F3940D400C9207C /* Statistics.cpp */,
 				4F5567E62F3940D400C9207C /* steamshim_child.h */,
 				4F5567E72F3940D400C9207C /* steamshim_child.cpp */,
-				4F5567E82F3940D400C9207C /* thread_priority_sdl.h */,
-				4F5567E92F3940D400C9207C /* thread_priority_sdl_dummy.cpp */,
-				4F5567EA2F3940D400C9207C /* thread_priority_sdl_macosx.cpp */,
-				4F5567EB2F3940D400C9207C /* thread_priority_sdl_posix.cpp */,
-				4F5567EC2F3940D400C9207C /* thread_priority_sdl_win32.cpp */,
 				4F5567ED2F3940D400C9207C /* vbl.h */,
 				4F5567EE2F3940D400C9207C /* vbl.cpp */,
 				4F5567EF2F3940D400C9207C /* vbl_definitions.h */,
@@ -3409,7 +3395,6 @@
 				4F9CB0542F39442500F91C02 /* lua_hud_script.h in Headers */,
 				4F9CB0552F39442500F91C02 /* AlephSansMono-Bold.h in Headers */,
 				4F9CB0562F39442500F91C02 /* Message.h in Headers */,
-				4F9CB0572F39442500F91C02 /* thread_priority_sdl.h in Headers */,
 				4F9CB0582F39442500F91C02 /* SndfileDecoder.h in Headers */,
 				4F9CB0592F39442500F91C02 /* Rasterizer_SW.h in Headers */,
 				4F9CB05A2F39442500F91C02 /* OpenALManager.h in Headers */,
@@ -3669,7 +3654,6 @@
 				4F556CA12F3940D400C9207C /* lua_hud_script.h in Headers */,
 				4F556CA22F3940D400C9207C /* AlephSansMono-Bold.h in Headers */,
 				4F556CA32F3940D400C9207C /* Message.h in Headers */,
-				4F556CA42F3940D400C9207C /* thread_priority_sdl.h in Headers */,
 				4F556CA52F3940D400C9207C /* SndfileDecoder.h in Headers */,
 				4F556CA62F3940D400C9207C /* Rasterizer_SW.h in Headers */,
 				4F556CA72F3940D400C9207C /* OpenALManager.h in Headers */,
@@ -4343,7 +4327,6 @@
 				4F556AF32F3940D400C9207C /* RenderPlaceObjs.cpp in Sources */,
 				4F556AF42F3940D400C9207C /* lfunc.c in Sources */,
 				4F556AF52F3940D400C9207C /* cspaths_sdl.cpp in Sources */,
-				4F556AF62F3940D400C9207C /* thread_priority_sdl_macosx.cpp in Sources */,
 				4F556AF82F3940D400C9207C /* lua_monsters.cpp in Sources */,
 				4F556AF92F3940D400C9207C /* liolib.c in Sources */,
 				4F556AFA2F3940D400C9207C /* lightsource.cpp in Sources */,
@@ -4582,7 +4565,6 @@
 				4F9CB0802F39442500F91C02 /* RenderPlaceObjs.cpp in Sources */,
 				4F9CB0812F39442500F91C02 /* lfunc.c in Sources */,
 				4F9CB0822F39442500F91C02 /* cspaths_sdl.cpp in Sources */,
-				4F9CB0832F39442500F91C02 /* thread_priority_sdl_macosx.cpp in Sources */,
 				4F9CB0852F39442500F91C02 /* lua_monsters.cpp in Sources */,
 				4F9CB0862F39442500F91C02 /* liolib.c in Sources */,
 				4F9CB0872F39442500F91C02 /* lightsource.cpp in Sources */,

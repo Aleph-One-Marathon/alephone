@@ -31,7 +31,6 @@
 
 #if !defined(DISABLE_NETWORKING)
 #include <SDL2/SDL_thread.h>
-#include "thread_priority_sdl.h"
 #include "cseries.h"
 #include "network_private.h"
 #include "mytm.h" // mytm_mutex stuff
@@ -94,10 +93,6 @@ bool NetDDPOpenSocket(uint16_t ioPortNumber, PacketHandlerProcPtr packetHandler)
 	sPacketHandler = packetHandler;
 	sReceivingThread = SDL_CreateThread(receive_thread_function, "NetDDPOpenSocket_ReceivingThread", NULL);
 
-	// Set receiving thread priority very high
-	bool theResult = BoostThreadPriority(sReceivingThread);
-	if (theResult == false)
-		fdprintf("warning: BoostThreadPriority() failed; network performance may suffer\n");
 	return true;
 }
 
