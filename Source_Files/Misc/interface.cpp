@@ -3664,7 +3664,8 @@ void show_movie(short index)
 
 	change_screen_mode(_screentype_chapter);
 
-	SoundManager::Pause pauseSoundManager;
+	SoundManager::instance()->StopAllSounds();
+	Music::instance()->Pause();
 
 	auto plm_context = plm_create_with_filename(File->GetPath());
 	if (!plm_context) return;
@@ -3724,8 +3725,6 @@ void show_movie(short index)
 
 	OGL_Blitter show_movie_blitter;
 #endif
-
-	if (audio_playback) OpenALManager::Get()->Start();
 
 	bool done = false;
 	auto last_rendered_time = machine_tick_count();
@@ -3790,7 +3789,6 @@ void show_movie(short index)
 			sleep_for_machine_ticks(MACHINE_TICKS_PER_SECOND / 100);
 		}
 
-		OpenALManager::Get()->Stop();
 		SDL_DestroyMutex(audio_mutex);
 	}
 

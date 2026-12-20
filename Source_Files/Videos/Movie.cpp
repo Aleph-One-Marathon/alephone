@@ -253,9 +253,7 @@ void Movie::StartRecording(std::string path)
 
 	StopRecording(); 
 	moviefile = path;
-    OpenALManager::Get()->Stop();
-    OpenALManager::Get()->ToggleDeviceMode(IsRecording());
-    OpenALManager::Get()->Start();
+	OpenALManager::Get()->Start(OpenALManager::Context::Capture);
 }
 
 bool Movie::IsRecording()
@@ -829,7 +827,7 @@ void Movie::AddFrame(FrameType ftype)
     int frameSize = 2 * in_bps;
     auto oldVol = OpenALManager::Get()->GetMasterVolume();
     OpenALManager::Get()->SetMasterVolume(SoundManager::From_db(sound_preferences->video_export_volume_db));
-    OpenALManager::Get()->GetPlayBackAudio(&audiobuf.front(), bytes / frameSize);
+    OpenALManager::Get()->ProcessAudioQueue(&audiobuf.front(), bytes / frameSize);
     OpenALManager::Get()->SetMasterVolume(oldVol);
 	
 	SDL_SemPost(encodeReady);
@@ -923,8 +921,7 @@ void Movie::StopRecording()
 
 	moviefile = "";
     if (OpenALManager::Get()) {
-        OpenALManager::Get()->ToggleDeviceMode(false);
-        OpenALManager::Get()->Start();
+        OpenALManager::Get()->Start(OpenALManager::Context::Playback);
     }
 }
 
