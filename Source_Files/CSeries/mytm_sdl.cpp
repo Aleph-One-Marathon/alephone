@@ -41,7 +41,6 @@
 // the documentation does not inspire me to trust it.  I'll do things on my own.
 
 #include "cseries.h"
-#include "thread_priority_sdl.h"
 #include "mytm.h"
 #include <atomic>
 #include <vector>
@@ -216,9 +215,6 @@ myXTMSetup(int32 time, bool (*func)(void)) {
 #endif
     
     theTask->mThread		= SDL_CreateThread(thread_loop, "myXTMSetup_taskThread", theTask);
-
-    // Set thread priority a little higher
-    BoostThreadPriority(theTask->mThread);
     
     sOutstandingTasks.push_back(theTask);
     

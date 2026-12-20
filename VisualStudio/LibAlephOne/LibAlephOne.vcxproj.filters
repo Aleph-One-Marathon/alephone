@@ -388,18 +388,6 @@
     <ClCompile Include="..\..\Source_Files\Misc\Statistics.cpp">
       <Filter>Misc\Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\Source_Files\Misc\thread_priority_sdl_dummy.cpp">
-      <Filter>Misc\Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\Source_Files\Misc\thread_priority_sdl_macosx.cpp">
-      <Filter>Misc\Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\Source_Files\Misc\thread_priority_sdl_posix.cpp">
-      <Filter>Misc\Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\Source_Files\Misc\thread_priority_sdl_win32.cpp">
-      <Filter>Misc\Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\Source_Files\Misc\vbl.cpp">
       <Filter>Misc\Source Files</Filter>
     </ClCompile>
@@ -1027,9 +1015,6 @@
       <Filter>Misc\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Source_Files\Misc\Statistics.h">
-      <Filter>Misc\Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\Source_Files\Misc\thread_priority_sdl.h">
       <Filter>Misc\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Source_Files\Misc\vbl.h">
