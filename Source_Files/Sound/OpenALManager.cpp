@@ -77,15 +77,14 @@ bool OpenALManager::LoadOptionalExtensions() {
 void OpenALManager::RenderAudio() {
 
 	const auto frameSize = SDL_AUDIO_BITSIZE(sdl_audio_specs_obtained.format) / 8 * sdl_audio_specs_obtained.channels;
-
 	std::vector<uint8_t> buffer(audio_parameters.sample_frame_size * frameSize);
+
+	//let's keep max 2 blocks pre mixed for SDL
+	const auto maxQueuedBytes = static_cast<Uint32>(audio_parameters.sample_frame_size * frameSize * 2);
 
 	while (process_audio_active.load()) {
 
 		const auto queuedBytes = SDL_GetQueuedAudioSize(sdl_audio_device_id);
-
-		//let's keep max 3 blocks pre mixed for SDL
-		const auto maxQueuedBytes = static_cast<Uint32>(audio_parameters.sample_frame_size * frameSize * 3);
 
 		if (queuedBytes >= maxQueuedBytes) {
 			SDL_Delay(1);
